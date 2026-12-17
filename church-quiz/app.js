@@ -2,42 +2,106 @@
 // ⚠️ مهم: غيّر الرابط ده برابط الـ Web App بتاعك
 // ============================================
 const API_URL = 'https://script.google.com/macros/s/AKfycbyCi62jDbZE_99vUX3WAO24Sdp1CfRD8oYE1Suy0PQhKtTY2oFqOQwAJ296JXJcUQv0Xg/exec';
+
 // ============================================
 // أصوات (Web Audio API - مش محتاجة ملفات)
 // ============================================
 let audioCtx = null;
 function getAudio() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  return audioCtx;
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    return audioCtx;
 }
 function playTone(freq, duration, type = 'sine', volume = 0.15) {
-  const ctx = getAudio();
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = type;
-  osc.frequency.value = freq;
-  gain.gain.value = volume;
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start();
-  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-  osc.stop(ctx.currentTime + duration);
+    const ctx = getAudio();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.value = volume;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.stop(ctx.currentTime + duration);
 }
 function soundSuccess() {
-  playTone(523, 0.15);         // C5
-  setTimeout(() => playTone(659, 0.15), 120);  // E5
-  setTimeout(() => playTone(784, 0.3), 240);   // G5
+    playTone(523, 0.15);         // C5
+    setTimeout(() => playTone(659, 0.15), 120);  // E5
+    setTimeout(() => playTone(784, 0.3), 240);   // G5
 }
 function soundMid() {
-  playTone(523, 0.15);
-  setTimeout(() => playTone(659, 0.25), 120);
+    playTone(523, 0.15);
+    setTimeout(() => playTone(659, 0.25), 120);
 }
 function soundError() {
-  playTone(300, 0.2, 'sawtooth', 0.1);
-  setTimeout(() => playTone(200, 0.3, 'sawtooth', 0.1), 150);
+    playTone(300, 0.2, 'sawtooth', 0.1);
+    setTimeout(() => playTone(200, 0.3, 'sawtooth', 0.1), 150);
 }
 function soundClick() {
-  playTone(800, 0.05, 'square', 0.08);
+    playTone(800, 0.05, 'square', 0.08);
+}
+
+// ============================================
+// Confetti (قصاصات ملونة)
+// ============================================
+function fireConfetti() {
+    const canvas = document.createElement('canvas');
+    canvas.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9999';
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    document.body.appendChild(canvas);
+
+    const ctx = canvas.getContext('2d');
+    const colors = ['#FFB800', '#4A90E2', '#34C759', '#FF3B30', '#764ba2', '#FF6B9D'];
+    const pieces = [];
+
+    for (let i = 0; i < 180; i++) {
+        pieces.push({
+            x: Math.random() * canvas.width,
+            y: -20 - Math.random() * canvas.height * 0.5,
+            vx: (Math.random() - 0.5) * 8,
+            vy: 3 + Math.random() * 6,
+            size: 6 + Math.random() * 8,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rotation: Math.random() * 360,
+            rotSpeed: (Math.random() - 0.5) * 12,
+            shape: Math.random() > 0.5 ? 'rect' : 'circle'
+        });
+    }
+
+    let frame = 0;
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.15;
+            p.rotation += p.rotSpeed;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rotation * Math.PI / 180);
+            ctx.fillStyle = p.color;
+            if (p.shape === 'rect') {
+                ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+            } else {
+                ctx.beginPath();
+                ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        });
+        frame++;
+        if (frame < 300) requestAnimationFrame(draw);
+        else canvas.remove();
+    }
+    draw();
+
+    // صوت تصفيق بسيط بعد Confetti
+    setTimeout(() => {
+        for (let i = 0; i < 8; i++) {
+            setTimeout(() => playTone(1200 + Math.random() * 800, 0.05, 'triangle', 0.05), i * 80);
+        }
+    }, 200);
 }
 
 // ============================================
@@ -163,11 +227,11 @@ function initLoginPage() {
             signupBtn.textContent = 'جاري التسجيل...';
             try {
                 const res = await api('register', fields);
-                // اعرض الكود
                 document.getElementById('signupSection').style.display = 'none';
                 document.getElementById('successSection').style.display = 'block';
                 document.getElementById('generatedCode').textContent = res.code;
                 toast('تم التسجيل بنجاح! احفظ الكود ده');
+                soundSuccess();
             } catch (e) {
                 toast(e.message, 'error');
                 signupBtn.disabled = false;
@@ -183,6 +247,7 @@ function initLoginPage() {
             const code = document.getElementById('generatedCode').textContent;
             navigator.clipboard.writeText(code);
             toast('تم نسخ الكود ✅');
+            soundClick();
         });
     }
 }
@@ -205,10 +270,8 @@ async function initDashboard() {
     try {
         const data = await api('getDashboard', { code: user.code });
 
-        // حدّث الكاونتر من البيانات الجديدة
         document.getElementById('counter').textContent = data.user.counter || 0;
 
-        // اجمع الإصحاحات حسب السفر
         const byBook = {};
         data.chapters.forEach(c => {
             if (!byBook[c.book]) byBook[c.book] = [];
@@ -249,12 +312,16 @@ async function initDashboard() {
             html += '</div></div>';
         });
         container.innerHTML = html;
+
+        // صوت خفيف عند الدخول
+        setTimeout(() => soundClick(), 300);
     } catch (e) {
         container.innerHTML = `<div class="card" style="text-align:center;color:#FF3B30">${e.message}</div>`;
     }
 }
 
 function openChapter(book, chapter) {
+    soundClick();
     sessionStorage.setItem('cq_book', book);
     sessionStorage.setItem('cq_chapter', chapter);
     location.href = 'exam.html';
@@ -280,13 +347,11 @@ async function initExam() {
     try {
         const data = await api('getExam', { code: user.code, book, chapter });
 
-        // لو محلول قبل كده
         if (data.alreadySolved) {
             renderResult(data.result);
             return;
         }
 
-        // اعرض الأسئلة
         renderQuestions(data.questions, book, chapter);
     } catch (e) {
         container.innerHTML = `<div class="card" style="text-align:center;color:#FF3B30">${e.message}</div>`;
@@ -328,10 +393,10 @@ function renderQuestions(questions, book, chapter) {
 
     container.innerHTML = html;
 
-    // تفاعل الاختيارات
     let answered = new Set();
     container.querySelectorAll('.choice').forEach(ch => {
         ch.addEventListener('click', () => {
+            soundClick();
             const parent = ch.closest('.question-card');
             const qNo = parent.dataset.q;
             parent.querySelectorAll('.choice').forEach(c => c.classList.remove('selected'));
@@ -339,17 +404,14 @@ function renderQuestions(questions, book, chapter) {
             parent.querySelector('input').checked = true;
             answered.add(qNo);
 
-            // حدّث التقدم
             const pct = (answered.size / questions.length) * 100;
             document.getElementById('progressFill').style.width = pct + '%';
             document.getElementById('progressText').textContent = `${answered.size} / ${questions.length}`;
 
-            // فعّل زرار التسليم
             document.getElementById('submitBtn').disabled = answered.size !== questions.length;
         });
     });
 
-    // التسليم
     document.getElementById('submitBtn').addEventListener('click', async () => {
         const answers = {};
         questions.forEach(q => {
@@ -390,16 +452,32 @@ function renderResult(result) {
     if (score >= 4) { cls = 'good'; emoji = '🎉'; msg = 'ممتاز! عمل رائع'; }
     else if (score >= 3) { cls = 'mid'; emoji = '👍'; msg = 'كويس، لكن تقدر أحسن'; }
 
+    // الأصوات
+    if (score >= 4) soundSuccess();
+    else if (score >= 3) soundMid();
+    else soundError();
+
+    // Confetti لو الدرجة عالية
+    if (score >= 4) fireConfetti();
+
+    // صندوق السبب
+    let reasonHtml = '';
+    if (result.countsForCounter !== undefined) {
+        const isCounted = result.countsForCounter;
+        reasonHtml = `
+      <div class="reason-box ${isCounted ? 'counted' : 'not-counted'}">
+        <strong>${isCounted ? '✅ محسوبة في الكاونتر' : '⏰ مش محسوبة في الكاونتر'}</strong>
+        ${result.reason ? `<div class="reason-text">${result.reason}</div>` : ''}
+      </div>
+    `;
+    }
+
     let html = `
     <div class="result-card">
       <div style="font-size:64px">${emoji}</div>
       <div class="score-circle ${cls}">${score}/${total}</div>
       <h2 style="color:var(--text);margin-bottom:8px">${msg}</h2>
-      ${result.countsForCounter !== undefined ? `
-        <p style="color:${result.countsForCounter ? '#34C759' : '#FFB800'};font-weight:700">
-          ${result.countsForCounter ? '✅ النتيجة دي محسوبة في الكاونتر' : '⏰ النتيجة دي مش محسوبة (حل متأخر)'}
-        </p>
-      ` : ''}
+      ${reasonHtml}
   `;
 
     if (result.corrections && result.corrections.length) {
@@ -409,8 +487,16 @@ function renderResult(result) {
             html += `
         <div class="correction-item ${c.isRight ? '' : 'wrong'}">
           <div class="q-text">س${c.no}: ${c.question}</div>
-          <div class="ans-row">إجابتك: <span class="${c.isRight ? 'correct' : 'wrong'}">${c.userAnswer || 'لم تجب'}</span></div>
-          ${!c.isRight ? `<div class="ans-row">الإجابة الصحيحة: <span class="correct">${c.correctAnswer}</span></div>` : ''}
+          <div class="ans-row">إجابتك: 
+            <span class="${c.isRight ? 'correct' : 'wrong'}">
+              ${c.userAnswerText || c.userAnswer || 'لم تجب'}
+            </span>
+          </div>
+          ${!c.isRight ? `
+            <div class="ans-row">الإجابة الصحيحة: 
+              <span class="correct">${c.correctAnswerText || c.correctAnswer}</span>
+            </div>
+          ` : ''}
         </div>
       `;
         });
