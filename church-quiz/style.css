@@ -608,3 +608,26 @@ body::after {
   color: var(--text-light);
   font-size: 14px;
 }
+/* صندوق سبب عدم الاحتساب */
+.reason-box {
+  margin: 15px auto;
+  padding: 14px 20px;
+  border-radius: 14px;
+  max-width: 500px;
+  text-align: center;
+}
+.reason-box.counted {
+  background: linear-gradient(135deg, #E8F8ED, #D4F1E0);
+  border: 2px solid #34C759;
+  color: #1e7e34;
+}
+.reason-box.not-counted {
+  background: linear-gradient(135deg, #FFF7E0, #FFE9B0);
+  border: 2px solid #FFB800;
+  color: #a06a00;
+}
+.reason-box .reason-text {
+  margin-top: 6px;
+  font-size: 13px;
+  opacity: 0.9;
+}
