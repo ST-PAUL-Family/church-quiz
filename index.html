@@ -3,16 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>مسابقة الكتاب المقدس - خدمة الشباب</title>
+  <title>مسابقة الكتاب المقدس - خدمة البابا أثناسيوس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="container" style="max-width:600px">
-    <div class="logo">
-      <span class="logo-icon">🐑</span>
-      <h1>مسابقة الكتاب المقدس</h1>
-      <p>خدمة شباب ثانوي</p>
+  <div class="grid-bg"></div>
+
+  <div class="container" style="max-width:620px">
+    <div class="brand">
+      <img src="logo.png" alt="شعار الخدمة" loading="eager">
+      <div class="brand-text">
+        <h1>مسابقة الكتاب المقدس</h1>
+        <p>خدمة البابا أثناسيوس لشباب ثانوي • كنيسة العذراء العاشر من رمضان</p>
+      </div>
     </div>
 
     <div class="card">
@@ -24,7 +30,7 @@
       <div id="loginSection">
         <div class="form-group">
           <label>الكود بتاعك</label>
-          <input type="text" id="loginCode" class="code-input" maxlength="4" placeholder="AB12">
+          <input type="text" id="loginCode" class="code-input" maxlength="4" placeholder="AB12" autocomplete="off">
         </div>
         <button class="btn btn-primary btn-block" id="loginBtn">دخول</button>
       </div>
@@ -111,8 +117,8 @@
       </div>
 
       <div id="successSection" style="display:none;text-align:center">
-        <div style="font-size:64px">🎉</div>
-        <h2 style="color:var(--success);margin:10px 0">تم التسجيل بنجاح!</h2>
+        <div style="font-size:56px">🎉</div>
+        <h2 style="color:var(--success);margin:8px 0">تم التسجيل بنجاح!</h2>
         <div class="code-reveal">
           <div class="hint">الكود الخاص بك</div>
           <div class="code" id="generatedCode">----</div>
@@ -126,8 +132,6 @@
   </div>
 
   <script src="app.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', initLoginPage);
-  </script>
+  <script>document.addEventListener('DOMContentLoaded', initLoginPage);</script>
 </body>
 </html>
