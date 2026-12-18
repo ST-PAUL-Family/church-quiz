@@ -4,22 +4,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>الامتحان - مسابقة الكتاب المقدس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="container" style="max-width:800px">
-    <div class="logo">
-      <span class="logo-icon">📖</span>
-      <h1 id="examTitle">...</h1>
+  <div class="grid-bg"></div>
+
+  <div class="container" style="max-width:820px">
+    <div class="brand" style="margin-bottom:20px">
+      <img src="logo.png" alt="logo" loading="eager">
+      <div class="brand-text">
+        <h1 id="examTitle">...</h1>
+      </div>
     </div>
 
     <div id="examContent"></div>
   </div>
 
   <script src="app.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', initExam);
-  </script>
+  <script>document.addEventListener('DOMContentLoaded', initExam);</script>
 </body>
 </html>
