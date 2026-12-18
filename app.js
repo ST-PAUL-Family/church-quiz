@@ -1,5 +1,5 @@
 // ============================================
-// API_URL - رابط الـ Web App بتاعك
+// API_URL
 // ============================================
 const API_URL = 'https://script.google.com/macros/s/AKfycbyCi62jDbZE_99vUX3WAO24Sdp1CfRD8oYE1Suy0PQhKtTY2oFqOQwAJ296JXJcUQv0Xg/exec';
 
