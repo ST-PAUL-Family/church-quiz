@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مسابقة الكتاب المقدس - خدمة الشباب</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container" style="max-width:600px">
+    <div class="logo">
+      <span class="logo-icon">🐑</span>
+      <h1>مسابقة الكتاب المقدس</h1>
+      <p>خدمة شباب ثانوي</p>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab active" data-tab="login">🔑 دخول بالكود</button>
+        <button class="tab" data-tab="signup">📝 حساب جديد</button>
+      </div>
+
+      <div id="loginSection">
+        <div class="form-group">
+          <label>الكود بتاعك</label>
+          <input type="text" id="loginCode" class="code-input" maxlength="4" placeholder="AB12">
+        </div>
+        <button class="btn btn-primary btn-block" id="loginBtn">دخول</button>
+      </div>
+
+      <div id="signupSection" style="display:none">
+        <div class="form-row">
+          <div class="form-group">
+            <label>الاسم الرباعي بالعربي <span class="req">*</span></label>
+            <input type="text" id="nameAr" placeholder="محمد أحمد علي حسن">
+          </div>
+          <div class="form-group">
+            <label>الاسم بالإنجليزي <span class="req">*</span></label>
+            <input type="text" id="nameEn" placeholder="Mohamed Ahmed Ali">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>الإيميل <span class="req">*</span></label>
+          <input type="email" id="email" placeholder="example@email.com">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>المدرسة</label>
+            <select id="school">
+              <option value="">اختر...</option>
+              <option value="ثانوي عام">ثانوي عام</option>
+              <option value="صنايع">صنايع</option>
+              <option value="BTM">BTM</option>
+              <option value="IG">IG</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>الصف</label>
+            <select id="grade">
+              <option value="">اختر...</option>
+              <option value="الأول">الأول الثانوي</option>
+              <option value="الثاني">الثاني الثانوي</option>
+              <option value="الثالث">الثالث الثانوي</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>رقم واتساب</label>
+          <input type="tel" id="whatsapp" placeholder="01xxxxxxxxx">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>هاتف الأب</label>
+            <input type="tel" id="fatherPhone">
+          </div>
+          <div class="form-group">
+            <label>هاتف الأم</label>
+            <input type="tel" id="motherPhone">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>أب الاعتراف</label>
+          <input type="text" id="confessionFather" placeholder="اسم أب الاعتراف">
+        </div>
+        <div class="form-group">
+          <label>العنوان التفصيلي + علامة مميزة</label>
+          <textarea id="address" rows="2" placeholder="مثال: 15 شارع التحرير، بجوار مسجد النور"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>فيسبوك</label>
+            <input type="text" id="facebook" placeholder="facebook.com/...">
+          </div>
+          <div class="form-group">
+            <label>إنستجرام</label>
+            <input type="text" id="instagram" placeholder="@username">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>أقرب صاحب ليك</label>
+            <input type="text" id="bestFriend">
+          </div>
+          <div class="form-group">
+            <label>هوايتك المفضلة</label>
+            <input type="text" id="hobby" placeholder="كورة، رسم، سباحة...">
+          </div>
+        </div>
+        <button class="btn btn-accent btn-block" id="signupBtn">إنشاء الحساب</button>
+      </div>
+
+      <div id="successSection" style="display:none;text-align:center">
+        <div style="font-size:64px">🎉</div>
+        <h2 style="color:var(--success);margin:10px 0">تم التسجيل بنجاح!</h2>
+        <div class="code-reveal">
+          <div class="hint">الكود الخاص بك</div>
+          <div class="code" id="generatedCode">----</div>
+          <div class="hint">⚠️ احفظ الكود ده كويس، هتدخل بيه كل مرة</div>
+        </div>
+        <button class="btn btn-primary btn-block" id="copyCodeBtn">📋 نسخ الكود</button>
+        <div style="height:10px"></div>
+        <a href="index.html" class="btn btn-outline btn-block">دخول بالكود</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', initLoginPage);
+  </script>
+</body>
+</html>
