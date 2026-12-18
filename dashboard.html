@@ -4,22 +4,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>الداشبورد - مسابقة الكتاب المقدس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="grid-bg"></div>
+
   <div class="container">
     <div class="topbar">
       <div class="user-badge">
-        <div class="avatar" id="avatar">👤</div>
+        <img src="logo.png" alt="logo" style="width:44px;height:44px;border-radius:50%;object-fit:contain;background:#fff;padding:3px" loading="eager">
         <div>
           <div class="name" id="userName">...</div>
           <div class="code" id="userCode">...</div>
         </div>
       </div>
+
       <a href="leaderboard.html" class="counter-badge" style="text-decoration:none;cursor:pointer">
         🏆 <span>المحسوبة:</span> <strong id="counter">0</strong>
       </a>
+
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <a href="leaderboard.html" class="btn btn-accent">🏆 المتصدرين</a>
         <button class="btn btn-outline" onclick="logout()">خروج</button>
@@ -30,8 +36,6 @@
   </div>
 
   <script src="app.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', initDashboard);
-  </script>
+  <script>document.addEventListener('DOMContentLoaded', initDashboard);</script>
 </body>
 </html>
