@@ -4,45 +4,47 @@
 const API_URL = 'https://script.google.com/macros/s/AKfycbyCi62jDbZE_99vUX3WAO24Sdp1CfRD8oYE1Suy0PQhKtTY2oFqOQwAJ296JXJcUQv0Xg/exec';
 
 // ============================================
-// أصوات
+// أصوات خفيفة وسريعة
 // ============================================
 let audioCtx = null;
 function getAudio() {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   return audioCtx;
 }
-function playTone(freq, duration, type = 'sine', volume = 0.15) {
-  const ctx = getAudio();
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = type;
-  osc.frequency.value = freq;
-  gain.gain.value = volume;
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start();
-  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-  osc.stop(ctx.currentTime + duration);
+function playTone(freq, duration, type = 'sine', volume = 0.12) {
+  try {
+    const ctx = getAudio();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.value = volume;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.stop(ctx.currentTime + duration);
+  } catch (e) {}
 }
 function soundSuccess() {
-  playTone(523, 0.15);
-  setTimeout(() => playTone(659, 0.15), 120);
-  setTimeout(() => playTone(784, 0.3), 240);
+  playTone(523, 0.12);
+  setTimeout(() => playTone(659, 0.12), 100);
+  setTimeout(() => playTone(784, 0.22), 200);
 }
 function soundMid() {
-  playTone(523, 0.15);
-  setTimeout(() => playTone(659, 0.25), 120);
+  playTone(523, 0.12);
+  setTimeout(() => playTone(659, 0.2), 100);
 }
 function soundError() {
-  playTone(300, 0.2, 'sawtooth', 0.1);
-  setTimeout(() => playTone(200, 0.3, 'sawtooth', 0.1), 150);
+  playTone(280, 0.18, 'sawtooth', 0.08);
+  setTimeout(() => playTone(180, 0.25, 'sawtooth', 0.08), 120);
 }
 function soundClick() {
-  playTone(800, 0.05, 'square', 0.08);
+  playTone(780, 0.04, 'square', 0.06);
 }
 
 // ============================================
-// Confetti
+// Confetti خفيف
 // ============================================
 function fireConfetti() {
   const canvas = document.createElement('canvas');
@@ -52,19 +54,19 @@ function fireConfetti() {
   document.body.appendChild(canvas);
 
   const ctx = canvas.getContext('2d');
-  const colors = ['#FFB800', '#4A90E2', '#34C759', '#FF3B30', '#764ba2', '#FF6B9D'];
+  const colors = ['#F5C451', '#FFD700', '#4FACFE', '#00F2FE', '#2ECC71', '#FF6B9D'];
   const pieces = [];
 
-  for (let i = 0; i < 180; i++) {
+  for (let i = 0; i < 120; i++) {
     pieces.push({
       x: Math.random() * canvas.width,
-      y: -20 - Math.random() * canvas.height * 0.5,
-      vx: (Math.random() - 0.5) * 8,
-      vy: 3 + Math.random() * 6,
-      size: 6 + Math.random() * 8,
+      y: -20 - Math.random() * canvas.height * 0.4,
+      vx: (Math.random() - 0.5) * 7,
+      vy: 3 + Math.random() * 5,
+      size: 6 + Math.random() * 7,
       color: colors[Math.floor(Math.random() * colors.length)],
       rotation: Math.random() * 360,
-      rotSpeed: (Math.random() - 0.5) * 12,
+      rotSpeed: (Math.random() - 0.5) * 10,
       shape: Math.random() > 0.5 ? 'rect' : 'circle'
     });
   }
@@ -75,7 +77,7 @@ function fireConfetti() {
     pieces.forEach(p => {
       p.x += p.vx;
       p.y += p.vy;
-      p.vy += 0.15;
+      p.vy += 0.14;
       p.rotation += p.rotSpeed;
       ctx.save();
       ctx.translate(p.x, p.y);
@@ -91,20 +93,14 @@ function fireConfetti() {
       ctx.restore();
     });
     frame++;
-    if (frame < 300) requestAnimationFrame(draw);
+    if (frame < 240) requestAnimationFrame(draw);
     else canvas.remove();
   }
   draw();
-
-  setTimeout(() => {
-    for (let i = 0; i < 8; i++) {
-      setTimeout(() => playTone(1200 + Math.random() * 800, 0.05, 'triangle', 0.05), i * 80);
-    }
-  }, 200);
 }
 
 // ============================================
-// دوال مساعدة
+// API
 // ============================================
 async function api(action, payload = {}) {
   const res = await fetch(API_URL, {
@@ -117,6 +113,9 @@ async function api(action, payload = {}) {
   return data.data;
 }
 
+// ============================================
+// Toast
+// ============================================
 function toast(msg, type = 'success') {
   let t = document.querySelector('.toast');
   if (!t) {
@@ -127,9 +126,13 @@ function toast(msg, type = 'success') {
   t.textContent = msg;
   t.className = 'toast ' + type;
   t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 3500);
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 3200);
 }
 
+// ============================================
+// Session
+// ============================================
 function saveSession(user) {
   localStorage.setItem('cq_user', JSON.stringify(user));
 }
@@ -142,26 +145,27 @@ function logout() {
   location.href = 'index.html';
 }
 
-function createStars() {
-  const wrap = document.createElement('div');
-  wrap.className = 'stars';
-  for (let i = 0; i < 40; i++) {
-    const s = document.createElement('div');
-    s.className = 'star';
-    s.style.top = Math.random() * 100 + '%';
-    s.style.left = Math.random() * 100 + '%';
-    s.style.animationDelay = Math.random() * 3 + 's';
-    wrap.appendChild(s);
-  }
-  document.body.appendChild(wrap);
+// ============================================
+// Scroll Reveal خفيف (مرة واحدة فقط)
+// ============================================
+function initReveal() {
+  const els = document.querySelectorAll('.reveal');
+  if (!els.length) return;
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  els.forEach(el => io.observe(el));
 }
 
 // ============================================
 // صفحة اللوجن
 // ============================================
 function initLoginPage() {
-  createStars();
-
   document.querySelectorAll('.tab').forEach(tab => {
     tab.addEventListener('click', () => {
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -183,7 +187,7 @@ function initLoginPage() {
         const user = await api('login', { code });
         saveSession(user);
         toast('أهلاً ' + user.nameAr);
-        setTimeout(() => location.href = 'dashboard.html', 800);
+        setTimeout(() => location.href = 'dashboard.html', 600);
       } catch (e) {
         toast(e.message, 'error');
         loginBtn.disabled = false;
@@ -228,7 +232,7 @@ function initLoginPage() {
       } catch (e) {
         toast(e.message, 'error');
         signupBtn.disabled = false;
-        signupBtn.textContent = 'تسجيل';
+        signupBtn.textContent = 'إنشاء الحساب';
       }
     });
   }
@@ -248,7 +252,6 @@ function initLoginPage() {
 // الداشبورد
 // ============================================
 async function initDashboard() {
-  createStars();
   const user = getSession();
   if (!user) return location.href = 'index.html';
 
@@ -272,10 +275,10 @@ async function initDashboard() {
     let html = '';
     Object.keys(byBook).forEach(book => {
       html += `
-        <div class="book-section">
+        <div class="book-section reveal">
           <div class="book-header">
             <div class="book-title">📖 رسالة ${book}</div>
-            <div style="color:#7f8c8d;font-size:14px">${byBook[book].length} إصحاح</div>
+            <div style="color:var(--text-dim);font-size:13.5px">${byBook[book].length} إصحاح</div>
           </div>
           <div class="chapters-grid">
       `;
@@ -303,9 +306,9 @@ async function initDashboard() {
       html += '</div></div>';
     });
     container.innerHTML = html;
-    setTimeout(() => soundClick(), 300);
+    initReveal();
   } catch (e) {
-    container.innerHTML = `<div class="card" style="text-align:center;color:#FF3B30">${e.message}</div>`;
+    container.innerHTML = `<div class="card" style="text-align:center;color:#ff4757">${e.message}</div>`;
   }
 }
 
@@ -320,7 +323,6 @@ function openChapter(book, chapter) {
 // الامتحان
 // ============================================
 async function initExam() {
-  createStars();
   const user = getSession();
   if (!user) return location.href = 'index.html';
 
@@ -341,7 +343,7 @@ async function initExam() {
     }
     renderQuestions(data.questions, book, chapter);
   } catch (e) {
-    container.innerHTML = `<div class="card" style="text-align:center;color:#FF3B30">${e.message}</div>`;
+    container.innerHTML = `<div class="card" style="text-align:center;color:#ff4757">${e.message}</div>`;
   }
 }
 
@@ -376,7 +378,7 @@ function renderQuestions(questions, book, chapter) {
   });
 
   html += `<button class="btn btn-success btn-block" id="submitBtn" disabled>📤 تسليم الإجابات</button>`;
-  html += `<div style="height:20px"></div><a href="dashboard.html" class="btn btn-outline btn-block">← رجوع</a>`;
+  html += `<div style="height:14px"></div><a href="dashboard.html" class="btn btn-outline btn-block">← رجوع</a>`;
   container.innerHTML = html;
 
   let answered = new Set();
@@ -434,11 +436,9 @@ function renderResult(result) {
   if (score >= 4) { cls = 'good'; emoji = '🎉'; msg = 'ممتاز! عمل رائع'; }
   else if (score >= 3) { cls = 'mid'; emoji = '👍'; msg = 'كويس، لكن تقدر أحسن'; }
 
-  if (score >= 4) soundSuccess();
+  if (score >= 4) { soundSuccess(); fireConfetti(); }
   else if (score >= 3) soundMid();
   else soundError();
-
-  if (score >= 4) fireConfetti();
 
   let reasonHtml = '';
   if (result.countsForCounter !== undefined) {
@@ -453,15 +453,15 @@ function renderResult(result) {
 
   let html = `
     <div class="result-card">
-      <div style="font-size:64px">${emoji}</div>
+      <div style="font-size:56px">${emoji}</div>
       <div class="score-circle ${cls}">${score}/${total}</div>
-      <h2 style="color:var(--text);margin-bottom:8px">${msg}</h2>
+      <h2 style="margin-bottom:8px">${msg}</h2>
       ${reasonHtml}
   `;
 
   if (result.corrections && result.corrections.length) {
     html += '<div class="correction-list">';
-    html += '<h3 style="margin-bottom:15px">📋 مراجعة الإجابات</h3>';
+    html += '<h3 style="margin-bottom:12px">📋 مراجعة الإجابات</h3>';
     result.corrections.forEach(c => {
       html += `
         <div class="correction-item ${c.isRight ? '' : 'wrong'}">
@@ -482,7 +482,7 @@ function renderResult(result) {
     html += '</div>';
   }
 
-  html += `<div style="height:20px"></div><a href="dashboard.html" class="btn btn-primary btn-block">← رجوع للداشبورد</a>`;
+  html += `<div style="height:18px"></div><a href="dashboard.html" class="btn btn-primary btn-block">← رجوع للداشبورد</a>`;
   html += '</div>';
 
   container.innerHTML = html;
