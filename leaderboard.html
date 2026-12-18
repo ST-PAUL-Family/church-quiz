@@ -4,95 +4,42 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>لوحة المتصدرين - مسابقة الكتاب المقدس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <style>
-    .leaderboard-item {
-      display: flex;
-      align-items: center;
-      gap: 15px;
-      background: white;
-      padding: 16px 20px;
-      border-radius: 16px;
-      margin-bottom: 12px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-      transition: transform 0.2s;
-    }
-    .leaderboard-item:hover { transform: translateX(-5px); }
-    .leaderboard-item.rank-1 {
-      background: linear-gradient(135deg, #FFE9B0, #FFD700);
-      border: 2px solid #FFB800;
-    }
-    .leaderboard-item.rank-2 {
-      background: linear-gradient(135deg, #F0F0F0, #D0D0D0);
-      border: 2px solid #A8A8A8;
-    }
-    .leaderboard-item.rank-3 {
-      background: linear-gradient(135deg, #FFE0C0, #CD7F32);
-      border: 2px solid #CD7F32;
-    }
-    .leaderboard-item .rank-num {
-      width: 44px; height: 44px;
-      border-radius: 50%;
-      background: var(--primary);
-      color: white;
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 18px;
-      flex-shrink: 0;
-    }
-    .rank-1 .rank-num { background: linear-gradient(135deg, #FFB800, #FF8C00); }
-    .rank-2 .rank-num { background: linear-gradient(135deg, #999, #666); }
-    .rank-3 .rank-num { background: linear-gradient(135deg, #CD7F32, #8B4513); }
-    .leaderboard-item .name {
-      flex: 1;
-      font-weight: 700;
-      font-size: 16px;
-    }
-    .leaderboard-item .pts {
-      background: var(--success);
-      color: white;
-      padding: 6px 16px;
-      border-radius: 10px;
-      font-weight: 800;
-      font-size: 15px;
-    }
-    .lb-header {
-      text-align: center;
-      margin-bottom: 25px;
-    }
-    .lb-header h1 { color: white; font-size: 32px; margin-bottom: 8px; }
-    .lb-header p { color: rgba(255,255,255,0.85); }
-  </style>
 </head>
 <body>
-  <div class="container" style="max-width:700px">
-    <div class="lb-header">
-      <div style="font-size:64px">🏆</div>
-      <h1>لوحة المتصدرين</h1>
-      <p>أعلى 20 واحد في عدد الامتحانات المحسوبة</p>
+  <div class="grid-bg"></div>
+
+  <div class="container" style="max-width:720px">
+    <div class="brand">
+      <img src="logo.png" alt="logo" loading="eager">
+      <div class="brand-text">
+        <h1>لوحة المتصدرين</h1>
+        <p>أعلى 20 واحد في عدد الامتحانات المحسوبة</p>
+      </div>
     </div>
 
-    <div id="leaderboardContent">
+    <div id="leaderboardContent" class="card">
       <div class="loading"><div class="spinner"></div><br>جاري التحميل...</div>
     </div>
 
-    <div style="height:20px"></div>
+    <div style="height:14px"></div>
     <a href="dashboard.html" class="btn btn-primary btn-block">← رجوع للداشبورد</a>
   </div>
 
   <script src="app.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
-      createStars();
       const el = document.getElementById('leaderboardContent');
       try {
         const list = await api('getLeaderboard');
         if (!list.length) {
-          el.innerHTML = '<div class="card" style="text-align:center">مفيش متصدرين لسه، ابدأ حل الامتحانات! 🚀</div>';
+          el.innerHTML = '<div style="text-align:center;padding:30px">مفيش متصدرين لسه، ابدأ حل الامتحانات! 🚀</div>';
           return;
         }
+        el.style.padding = '18px';
         el.innerHTML = list.map((u, i) => `
           <div class="leaderboard-item rank-${i + 1 <= 3 ? i + 1 : 'x'}">
             <div class="rank-num">${i + 1}</div>
@@ -101,7 +48,7 @@
           </div>
         `).join('');
       } catch (e) {
-        el.innerHTML = `<div class="card" style="text-align:center;color:#FF3B30">${e.message}</div>`;
+        el.innerHTML = `<div style="text-align:center;color:#ff4757;padding:20px">${e.message}</div>`;
       }
     });
   </script>
